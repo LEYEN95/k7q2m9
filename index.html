@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 聖誕限定</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:radial-gradient(ellipse at top,#4a0e1a 0%,#14040a 75%);color:#fff;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.lights{position:fixed;top:0;left:0;right:0;height:28px;display:flex;justify-content:space-around;z-index:3;pointer-events:none}
+.lights i{width:10px;height:14px;border-radius:50%;margin-top:6px;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 10px 3px currentColor}50%{opacity:.25;box-shadow:none}}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:56px 22px 36px;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;position:relative;z-index:2}
+.screen.active{display:flex;animation:fade .8s ease}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.5;letter-spacing:2px;text-shadow:0 0 20px rgba(255,70,70,.7)}
+h2{font-size:24px;line-height:1.5;letter-spacing:1px}
+p{margin-top:14px;line-height:1.8;color:#ffd9d9;font-size:16px}
+.big{font-size:64px;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+button.main{margin-top:34px;padding:14px 44px;font-size:18px;border:0;border-radius:40px;color:#fff;
+  background:linear-gradient(135deg,#e8222e,#a30f1c);box-shadow:0 6px 22px rgba(232,34,46,.5);cursor:pointer}
+button.main:disabled{opacity:.4;box-shadow:none}
+.count{display:flex;gap:12px;margin-top:28px}
+.count div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 10px;min-width:62px}
+.count b{display:block;font-size:26px;color:#ffd76a}
+.count span{font-size:12px;color:#ffd9d9}
+.cards{display:flex;flex-direction:column;gap:16px;margin-top:24px;width:100%;max-width:420px}
+.card{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:20px;padding:22px 18px;
+  text-align:left;color:#fff;font:inherit;cursor:pointer;transition:.25s}
+.card .t{font-size:20px;font-weight:700}
+.card .d{margin-top:8px;line-height:1.7;color:#ffd9d9;font-size:15px}
+.card.sel{border-color:#ffd76a;background:rgba(255,215,106,.14);box-shadow:0 0 22px rgba(255,215,106,.45);transform:scale(1.02)}
+.err{color:#ffb4b4;font-size:14px;margin-top:12px;min-height:20px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="lights" id="lights"></div>
+
+<!-- 第 1 頁 -->
+<section class="screen active" id="s1">
+  <div class="big">🎅</div>
+  <h1>請選擇你的<br>聖誕限定女友</h1>
+  <p>準備好了嗎？</p>
+  <button class="main" onclick="go('s2')">繼續</button>
+</section>
+
+<!-- 第 2 頁：特效 + 倒數 -->
+<section class="screen" id="s2">
+  <div class="big">🎄</div>
+  <h2>12 月 24 日<br>聖誕限定女友即將登場…</h2>
+  <div class="count" id="count"></div>
+  <p>在那之前，先決定你想要誰。</p>
+  <button class="main" onclick="go('s3')">我要選了</button>
+</section>
+
+<!-- 第 3 頁：選擇 -->
+<section class="screen" id="s3">
+  <h2>你想要哪一位？</h2>
+  <div class="cards">
+    <button class="card" data-k="A">
+      <div class="t">🎁 甜甜乖乖的聖誕禮物</div>
+      <div class="d">紅絲絨、白絨毛、大蝴蝶結，乖乖坐好等你來拆。</div>
+    </button>
+    <button class="card" data-k="B">
+      <div class="t">🦌 叮鈴鈴壞壞小麋鹿</div>
+      <div class="d">紅色薄紗、小鈴鐺，一撞就叮叮噹噹。</div>
+    </button>
+  </div>
+  <p class="err" id="err"></p>
+  <button class="main" id="ok" disabled style="margin-top:10px">就決定是她了</button>
+</section>
+
+<!-- 第 4 頁：謝謝 -->
+<section class="screen" id="s4">
+  <div class="big">🎁</div>
+  <h1>謝謝您的參與</h1>
+  <p>你的選擇已經收到了。<br>請敬請期待 12/24 的登場 ✨</p>
+</section>
+
+<script>
+// ★ 只要改這一行：貼上你的 Formspree 網址
+const FORM_URL = 'https://formspree.io/f/你的ID';
+const NAMES = {A:'A 甜甜乖乖的聖誕禮物', B:'B 叮鈴鈴壞壞小麋鹿'};
+let picked = null;
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// 聖誕燈串
+const colors=['#ff3b3b','#ffd76a','#3bff7a','#4da6ff'];
+const L=document.getElementById('lights');
+for(let i=0;i<14;i++){
+  const b=document.createElement('i');
+  b.style.background=colors[i%4]; b.style.color=colors[i%4];
+  b.style.animationDelay=(i*0.2)+'s';
+  L.appendChild(b);
+}
+
+// 倒數到 12/24（台灣時間）
+const target=new Date('2026-12-24T00:00:00+08:00');
+const box=document.getElementById('count');
+function tick(){
+  let d=target-new Date();
+  if(d<=0){box.innerHTML='<b style="font-size:22px;color:#ffd76a">就是今天 🎄</b>';return;}
+  const day=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60,s=Math.floor(d/1e3)%60;
+  box.innerHTML=[[day,'天'],[h,'時'],[m,'分'],[s,'秒']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+tick(); setInterval(tick,1000);
+
+// 選擇
+document.querySelectorAll('.card').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel'); picked=c.dataset.k;
+    document.getElementById('ok').disabled=false;
+  };
+});
+
+// 送出（結果會寄到你的信箱）
+document.getElementById('ok').onclick=async function(){
+  if(!picked)return;
+  const btn=this, err=document.getElementById('err');
+  btn.disabled=true; btn.textContent='送出中…'; err.textContent='';
+  try{
+    const r=await fetch(FORM_URL,{
+      method:'POST',
+      headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({
+        _subject:'他選好了 🎄',
+        choice:NAMES[picked],
+        time:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})
+      })
+    });
+    if(!r.ok) throw new Error();
+    go('s4');
+  }catch(e){
+    btn.disabled=false; btn.textContent='再按一次';
+    err.textContent='網路好像不太穩，再按一次試試';
+  }
+};
+
+// 下雪
+const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+let W,H,flakes=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize(); addEventListener('resize',resize);
+for(let i=0;i<90;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,s:Math.random()*1+.4,w:Math.random()*2});
+(function draw(){
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='rgba(255,255,255,.85)';
+  flakes.forEach(f=>{
+    f.y+=f.s; f.x+=Math.sin((f.y/40)+f.w)*.5;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W;}
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
